@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hinglish Lecture Notes Generator</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <!-- Background Blobs -->
+    <div class="bg blob1"></div>
+    <div class="bg blob2"></div>
+    <div class="bg blob3"></div>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="logo">📘 NotesAI</div>
+        <ul>
+            <li><a href="#features">Features</a></li>
+            <li><a href="#how">How it Works</a></li>
+            <li><a href="#tool">Generate Notes</a></li>
+            <li><a href="#footer">About</a></li>
+        </ul>
+    </nav>
+
+    <!-- HERO SECTION -->
+    <header class="hero">
+        <h1>AI-Powered Notes Generator</h1>
+        <p>Convert your classroom recordings into structured, clean study notes instantly — powered by AI.</p>
+        <a href="#tool" class="cta-btn">Try It Now</a>
+    </header>
+
+    <!-- FEATURES -->
+    <section class="section" id="features">
+        <h2 class="section-title">Why Students Love NotesAI</h2>
+
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🎧 Hinglish Support</h3>
+                <p>Understands mixed Hindi+English lectures perfectly.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📝 Clean Notes</h3>
+                <p>Automatically removes fillers, clutter, and mistakes.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>⚡ Fast Summaries</h3>
+                <p>Get clean notes within seconds of uploading your audio.</p>
+            </div>
+
+            <div class="feature-card">
+                <h3>📚 Study Friendly</h3>
+                <p>Perfect for revision, exams, and quick understanding.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- HOW IT WORKS -->
+    <section class="section" id="how">
+        <h2 class="section-title">How It Works</h2>
+
+        <div class="steps-grid">
+            <div class="step-card">
+                <div class="step-num">1</div>
+                <h3>Upload Audio</h3>
+                <p>Select your lecture recording in .wav, .mp3, .ogg or .m4a format.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-num">2</div>
+                <h3>AI Processes Lecture</h3>
+                <p>AI transcribes Hinglish speech and cleans the text.</p>
+            </div>
+
+            <div class="step-card">
+                <div class="step-num">3</div>
+                <h3>Get Notes</h3>
+                <p>Download well-structured, exam-ready notes instantly.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOOL SECTION -->
+    <section class="section tool-section" id="tool">
+        <h2 class="section-title">Generate Your Notes</h2>
+
+        <div class="tool-container">
+
+            <form id="uploadForm" enctype="multipart/form-data" class="upload-card">
+
+                <div class="file-box">
+                    <input type="file" id="audioFile" name="audio_file" accept=".wav,.mp3,.ogg,.m4a" required>
+                    <label for="audioFile" class="file-label">
+                        <span id="fileName">Choose Audio File</span>
+                    </label>
+                </div>
+
+                <div class="yt-box">
+                    <h3 style="margin-bottom:10px;">Or Generate Notes From YouTube Video</h3>
+                
+                    <input type="text" id="ytLink" placeholder="Paste YouTube video URL">
+                
+                    <button class="btn-primary" onclick="processYouTubeLink()" style="margin-top:10px;">
+                        Generate From YouTube Link
+                    </button>
+                </div>
+                
+
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    <span id="btnText">Generate Notes</span>
+                    <span id="btnLoader" class="loader" style="display: none;"></span>
+                </button>
+
+                <div id="statusMessage" class="status-message"></div>
+            </form>
+
+            <div id="resultsSection" class="results-wrapper" style="display: none;">
+                <div class="result-card">
+                    <h3>Original Transcription</h3>
+                    <div id="transcriptionText" class="result-text"></div>
+                </div>
+
+                <div class="result-card">
+                    <h3>Cleaned Text</h3>
+                    <div id="cleanedText" class="result-text"></div>
+                </div>
+
+                <div class="result-card highlight">
+                    <h3>Summarized Notes</h3>
+                    <div id="summaryText" class="result-text"></div>
+
+                    <button onclick="downloadNotes()" class="btn-secondary">Download Notes (.txt)</button>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer id="footer">
+        <h3>Made with ❤️ for Students</h3>
+        <p>NotesAI — Smart study companion for the modern learner.</p>
+    </footer>
+
+
+    <script>
+        let currentSummary = '';
+
+        document.getElementById('audioFile').addEventListener('change', function(e) {
+            const fileName = e.target.files[0]?.name || 'Choose Audio File';
+            document.getElementById('fileName').textContent = fileName;
+        });
+
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const file = document.getElementById('audioFile').files[0];
+            if (!file) { showStatus('Please select an audio file', 'error'); return; }
+
+            const btn = document.getElementById('submitBtn');
+            const btnText = document.getElementById('btnText');
+            const loader = document.getElementById('btnLoader');
+
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            loader.style.display = 'inline-block';
+            showStatus('Processing audio... Please wait.', 'info');
+
+            const formData = new FormData();
+            formData.append('audio_file', file);
+
+            try {
+                const res = await fetch('/process', { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.success) {
+                    document.getElementById('transcriptionText').textContent = data.transcription;
+                    document.getElementById('cleanedText').textContent = data.cleaned_text;
+                    document.getElementById('summaryText').textContent = data.summary;
+
+                    currentSummary = data.summary;
+
+                    document.getElementById('resultsSection').style.display = 'grid';
+                    showStatus('Notes generated successfully!', 'success');
+
+                } else showStatus('Error: ' + data.error, 'error');
+
+            } catch (err) {
+                showStatus('Processing failed: ' + err.message, 'error');
+            }
+
+            btn.disabled = false;
+            btnText.style.display = 'inline';
+            loader.style.display = 'none';
+        });
+
+        function showStatus(msg, type) {
+            const box = document.getElementById('statusMessage');
+            box.textContent = msg;
+            box.className = 'status-message ' + type;
+            box.style.display = 'block';
+        }
+
+        async function downloadNotes() {
+            const res = await fetch('/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ summary: currentSummary })
+            });
+
+            const blob = await res.blob();
+            const url = window.URL.createObjectURL(blob);
+
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'lecture_notes.txt';
+            a.click();
+
+            showStatus('Notes downloaded!', 'success');
+        }
+        
+        async function processYouTubeLink() {
+    const ytURL = document.getElementById("ytLink").value;
+
+    if (!ytURL.trim()) {
+        showStatus("Please paste a YouTube URL", "error");
+        return;
+    }
+
+    showStatus("Downloading YouTube audio... Please wait.", "info");
+
+    try {
+        const response = await fetch("/process_youtube", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ url: ytURL })
+        });
+
+        const data = await response.json();
+
+        if (data.success) {
+            document.getElementById('transcriptionText').textContent = data.transcription;
+            document.getElementById('cleanedText').textContent = data.cleaned_text;
+            document.getElementById('summaryText').textContent = data.summary;
+
+            currentSummary = data.summary;
+            document.getElementById("resultsSection").style.display = "grid";
+
+            showStatus("Notes generated from YouTube successfully!", "success");
+        } else {
+            showStatus("Error: " + data.error, "error");
+        }
+
+    } catch (err) {
+        showStatus("Error processing YouTube: " + err.message, "error");
+    }
+}
+
+    </script>
+
+</body>
+</html>
