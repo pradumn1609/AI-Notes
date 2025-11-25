@@ -1,266 +1,237 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hinglish Lecture Notes Generator</title>
-    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title> NotesAI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Poppins:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
-
 <body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <a href="/" class="logo">AI Notes Generator</a>
+      </div>
 
-    <!-- Background Blobs -->
-    <div class="bg blob1"></div>
-    <div class="bg blob2"></div>
-    <div class="bg blob3"></div>
+      <nav class="main-nav">
+        <a href="#features">Features</a>
+        <a href="#how">How it works</a>
+        <a href="#pricing">Pricing</a>
+        <a href="#resources">Resources</a>
+      </nav>
 
-    <!-- NAVBAR -->
-    <nav class="navbar">
-        <div class="logo">📘 NotesAI</div>
-        <ul>
-            <li><a href="#features">Features</a></li>
-            <li><a href="#how">How it Works</a></li>
-            <li><a href="#tool">Generate Notes</a></li>
-            <li><a href="#footer">About</a></li>
-        </ul>
-    </nav>
+      <div class="header-actions">
+        <a href="/login" class="link-muted">Log in</a>
+        <a class="btn primary" href="#tool">Start for Free</a>
+      </div>
+    </div>
+  </header>
 
-    <!-- HERO SECTION -->
-    <header class="hero">
-        <h1>AI-Powered Notes Generator</h1>
-        <p>Convert your classroom recordings into structured, clean study notes instantly — powered by AI.</p>
-        <a href="#tool" class="cta-btn">Try It Now</a>
-    </header>
-
-    <!-- FEATURES -->
-    <section class="section" id="features">
-        <h2 class="section-title">Why Students Love NotesAI</h2>
-
-        <div class="features-grid">
-            <div class="feature-card">
-                <h3>🎧 Hinglish Support</h3>
-                <p>Understands mixed Hindi+English lectures perfectly.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>📝 Clean Notes</h3>
-                <p>Automatically removes fillers, clutter, and mistakes.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>⚡ Fast Summaries</h3>
-                <p>Get clean notes within seconds of uploading your audio.</p>
-            </div>
-
-            <div class="feature-card">
-                <h3>📚 Study Friendly</h3>
-                <p>Perfect for revision, exams, and quick understanding.</p>
-            </div>
+  <main>
+    
+    <section class="hero container" id="home">
+      <div class="hero-left">
+        <h1 class="hero-title">AI Lecture Summarizer</h1>
+        <p class="hero-sub">Automatically condense spoken or video lecture content into clear, ready-to-use notes. Upload audio or paste a YouTube link — get summarized notes in seconds.</p>
+        <div class="cta-row">
+          <a class="btn large primary" href="#tool">Summarize Now →</a>
+          <a class="btn ghost" href="#how">How it works</a>
         </div>
-    </section>
+      </div>
 
-    <!-- HOW IT WORKS -->
-    <section class="section" id="how">
-        <h2 class="section-title">How It Works</h2>
-
-        <div class="steps-grid">
-            <div class="step-card">
-                <div class="step-num">1</div>
-                <h3>Upload Audio</h3>
-                <p>Select your lecture recording in .wav, .mp3, .ogg or .m4a format.</p>
-            </div>
-
-            <div class="step-card">
-                <div class="step-num">2</div>
-                <h3>AI Processes Lecture</h3>
-                <p>AI transcribes Hinglish speech and cleans the text.</p>
-            </div>
-
-            <div class="step-card">
-                <div class="step-num">3</div>
-                <h3>Get Notes</h3>
-                <p>Download well-structured, exam-ready notes instantly.</p>
-            </div>
-        </div>
-    </section>
-
-    <!-- TOOL SECTION -->
-    <section class="section tool-section" id="tool">
-        <h2 class="section-title">Generate Your Notes</h2>
-
-        <div class="tool-container">
-
-            <form id="uploadForm" enctype="multipart/form-data" class="upload-card">
-
-                <div class="file-box">
-                    <input type="file" id="audioFile" name="audio_file" accept=".wav,.mp3,.ogg,.m4a" required>
-                    <label for="audioFile" class="file-label">
-                        <span id="fileName">Choose Audio File</span>
-                    </label>
-                </div>
-
-                <div class="yt-box">
-                    <h3 style="margin-bottom:10px;">Or Generate Notes From YouTube Video</h3>
-                
-                    <input type="text" id="ytLink" placeholder="Paste YouTube video URL">
-                
-                    <button class="btn-primary" onclick="processYouTubeLink()" style="margin-top:10px;">
-                        Generate From YouTube Link
-                    </button>
-                </div>
-                
-
-                <button type="submit" class="btn-primary" id="submitBtn">
-                    <span id="btnText">Generate Notes</span>
-                    <span id="btnLoader" class="loader" style="display: none;"></span>
-                </button>
-
-                <div id="statusMessage" class="status-message"></div>
-            </form>
-
-            <div id="resultsSection" class="results-wrapper" style="display: none;">
-                <div class="result-card">
-                    <h3>Original Transcription</h3>
-                    <div id="transcriptionText" class="result-text"></div>
-                </div>
-
-                <div class="result-card">
-                    <h3>Cleaned Text</h3>
-                    <div id="cleanedText" class="result-text"></div>
-                </div>
-
-                <div class="result-card highlight">
-                    <h3>Summarized Notes</h3>
-                    <div id="summaryText" class="result-text"></div>
-
-                    <button onclick="downloadNotes()" class="btn-secondary">Download Notes (.txt)</button>
-                </div>
-            </div>
-
-        </div>
-    </section>
-
-    <!-- FOOTER -->
-    <footer id="footer">
-        <h3>Made with ❤️ for Students</h3>
-        <p>NotesAI — Smart study companion for the modern learner.</p>
-    </footer>
-
-
-    <script>
-        let currentSummary = '';
-
-        document.getElementById('audioFile').addEventListener('change', function(e) {
-            const fileName = e.target.files[0]?.name || 'Choose Audio File';
-            document.getElementById('fileName').textContent = fileName;
-        });
-
-        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
-
-            const file = document.getElementById('audioFile').files[0];
-            if (!file) { showStatus('Please select an audio file', 'error'); return; }
-
-            const btn = document.getElementById('submitBtn');
-            const btnText = document.getElementById('btnText');
-            const loader = document.getElementById('btnLoader');
-
-            btn.disabled = true;
-            btnText.style.display = 'none';
-            loader.style.display = 'inline-block';
-            showStatus('Processing audio... Please wait.', 'info');
-
-            const formData = new FormData();
-            formData.append('audio_file', file);
-
-            try {
-                const res = await fetch('/process', { method: 'POST', body: formData });
-                const data = await res.json();
-
-                if (data.success) {
-                    document.getElementById('transcriptionText').textContent = data.transcription;
-                    document.getElementById('cleanedText').textContent = data.cleaned_text;
-                    document.getElementById('summaryText').textContent = data.summary;
-
-                    currentSummary = data.summary;
-
-                    document.getElementById('resultsSection').style.display = 'grid';
-                    showStatus('Notes generated successfully!', 'success');
-
-                } else showStatus('Error: ' + data.error, 'error');
-
-            } catch (err) {
-                showStatus('Processing failed: ' + err.message, 'error');
-            }
-
-            btn.disabled = false;
-            btnText.style.display = 'inline';
-            loader.style.display = 'none';
-        });
-
-        function showStatus(msg, type) {
-            const box = document.getElementById('statusMessage');
-            box.textContent = msg;
-            box.className = 'status-message ' + type;
-            box.style.display = 'block';
-        }
-
-        async function downloadNotes() {
-            const res = await fetch('/download', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ summary: currentSummary })
-            });
-
-            const blob = await res.blob();
-            const url = window.URL.createObjectURL(blob);
-
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = 'lecture_notes.txt';
-            a.click();
-
-            showStatus('Notes downloaded!', 'success');
-        }
+      <div class="hero-right">
         
-        async function processYouTubeLink() {
-    const ytURL = document.getElementById("ytLink").value;
+        <div class="hero-mock">
+          <img src="{{ url_for('static', filename='images/img1.png') }}" width="700"alt="Test Image">
 
-    if (!ytURL.trim()) {
-        showStatus("Please paste a YouTube URL", "error");
-        return;
-    }
+          <div class="ai-card">
+            <div class="ai-card-title">AI Summary</div>
+            <div class="ai-card-text">The meeting discussed how AI is changing user behavior on search and YouTube...</div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-    showStatus("Downloading YouTube audio... Please wait.", "info");
+   
+    <section id="features" class="features-section">
+      <div class="container features-inner">
+        <h2 class="section-title">Why choose NotesAI</h2>
+        <div class="features-grid">
+          <article class="feature">
+            <h3>Easy to use</h3>
+            <p>Simple upload or paste a YouTube link. Get automatic transcription and summaries — no editing required.</p>
+          </article>
 
-    try {
-        const response = await fetch("/process_youtube", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ url: ytURL })
-        });
+          <article class="feature">
+            <h3>High accuracy</h3>
+            <p>Whisper-powered speech recognition with additional Hinglish cleanup yields clean, usable text.</p>
+          </article>
 
-        const data = await response.json();
+          <article class="feature">
+            <h3>Security & privacy</h3>
+            <p>Temporary file processing and secure storage options keep user data safe. (Follow GDPR/CCPA)</p>
+          </article>
 
-        if (data.success) {
-            document.getElementById('transcriptionText').textContent = data.transcription;
-            document.getElementById('cleanedText').textContent = data.cleaned_text;
-            document.getElementById('summaryText').textContent = data.summary;
+          <article class="feature">
+            <h3>Sync across devices</h3>
+            <p>Access your transcripts and summaries on desktop, mobile and tablet.</p>
+          </article>
 
-            currentSummary = data.summary;
-            document.getElementById("resultsSection").style.display = "grid";
+          <article class="feature">
+            <h3>Multi-language support</h3>
+            <p>Supports Hindi, English, Hinglish and many more languages for transcription and summarization.</p>
+          </article>
 
-            showStatus("Notes generated from YouTube successfully!", "success");
-        } else {
-            showStatus("Error: " + data.error, "error");
-        }
+          <article class="feature">
+            <h3>Seamless integration</h3>
+            <p>Download TXT, share links or export to PDF / DOCX in future releases.</p>
+          </article>
+        </div>
+      </div>
+    </section>
 
-    } catch (err) {
-        showStatus("Error processing YouTube: " + err.message, "error");
-    }
-}
+   
+    <section id="how" class="how-section">
+      <div class="container how-inner">
+        <h2 class="section-title">How to summarize a lecture</h2>
 
-    </script>
+        <div class="how-grid">
+          <div class="how-media">
+            <img src="{{ url_for('static', filename='images/img2.png') }}" width="300" height="300" alt="how img">
+          </div>
 
+          <div class="how-steps">
+            <div class="step">
+              <h4>1. Upload or record</h4>
+              <p>Select 'Start Summarization' and upload your lecture audio or paste a YouTube link. Notta transcribes audio instantly.</p>
+            </div>
+
+            <div class="step">
+              <h4>2. Launch the summarizer</h4>
+              <p>Choose a template for the summary: lecture notes, bullets, chapters, or action items. The AI generates the summary quickly.</p>
+            </div>
+
+            <div class="step">
+              <h4>3. Download and share</h4>
+              <p>Download your transcript + summary as TXT, DOCX or share a link with your classmates.</p>
+            </div>
+
+            <a class="btn primary" href="#tool">Start Summarization →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+ 
+    <section id="tool" class="tool-section">
+      <div class="container tool-inner">
+        <div class="tool-grid">
+          
+          <div class="tool-panel">
+            <h3>Generate Notes</h3>
+
+          
+            <div class="upload-box" onclick="document.getElementById('audioFile').click()">
+              <p class="upload-title">Drag & drop audio file</p>
+              <p class="upload-subtitle">
+                  or <span class="browse-text" onclick="document.getElementById('audioFile').click(); event.stopPropagation();">
+                      browse (.mp3, .wav, .m4a, .ogg)
+                  </span>
+              </p>
+          
+              
+              <input type="file" id="audioFile" name="audio_file" accept=".mp3,.wav,.m4a,.ogg" hidden>
+          </div>
+          
+
+            <div class="yt-input">
+              <input type="url" id="ytLink" placeholder="Paste YouTube link (https://www.youtube.com/watch?v=...)" />
+              <button id="ytBtn" class="btn secondary wide">Generate from YouTube</button>
+            </div>
+
+            <button id="uploadBtn" class="btn primary wide">Generate Notes</button>
+            <div id="status" class="status muted"></div>
+          </div>
+
+          
+          <div class="results-panel">
+            <h3>Results</h3>
+
+            <div class="results-cards">
+              <div class="result">
+                <h4>Original Transcription</h4>
+                <pre id="transcription" class="result-text">—</pre>
+              </div>
+
+              <div class="result">
+                <h4>Cleaned Text</h4>
+                <pre id="cleaned" class="result-text">—</pre>
+              </div>
+
+              <div class="result highlight">
+                <h4>AI Summary</h4>
+                <pre id="summary" class="result-text summary-text">—</pre>
+                <div class="result-actions">
+                  <button id="downloadBtn" class="btn ghost">Download (.txt)</button>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </section>
+
+   
+    <section id="why" class="cta-section">
+      <div class="container cta-inner">
+        <div class="cta-left">
+          <h2>Supercharge your study efficiency</h2>
+          <p>Convert lectures into revision-ready notes in seconds — perfect for students and educators.</p>
+          <a class="btn primary" href="#tool">Get Started</a>
+        </div>
+
+        <div class="cta-right">
+          
+          <img src="{{ url_for('static', filename='images/img3.jpg') }}" width="800"  alt="lst img">
+
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="col">
+        <strong>NotesAI</strong>
+        <nav class="footer-links">
+          <a href="#features">Features</a>
+          <a href="#how">How</a>
+          <a href="/login">Login</a>
+        </nav>
+      </div>
+
+      <div class="col">
+        <strong>Resources</strong>
+        <nav class="footer-links">
+          <a href="#resources">Help Center</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+      </div>
+
+      <div class="col">
+        <strong>Company</strong>
+        <nav class="footer-links">
+          <a href="#about">About</a>
+          <a href="#pricing">Pricing</a>
+        </nav>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{ url_for('static', filename='script.js') }}"></script>
 </body>
 </html>
+
